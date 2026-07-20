@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sensor Error Calculator // EO/IR Targeting Analysis</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <!-- Header -->
+        <header class="border-b border-[var(--border)] bg-[var(--bg2)]/90 backdrop-blur sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 border border-[var(--accent)] flex items-center justify-center relative">
+                        <div class="w-2 h-2 bg-[var(--accent)] rounded-full"></div>
+                        <div class="absolute inset-0 border border-[var(--accent)] animate-ping opacity-30"></div>
+                    </div>
+                    <div>
+                        <h1 class="mono text-[var(--accent)] text-sm tracking-[0.3em] glow-amber">SENSOR ERROR CALC</h1>
+                        <p class="text-xs text-[var(--muted)] tracking-wider">EO/IR TARGETING ACCURACY ANALYSIS v2.1</p>
+                    </div>
+                </div>
+                    <button
+                        id="themeToggle"
+                        class="mono text-xs px-3 py-1.5 border border-[var(--border)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                        title="Toggle theme"
+                    >
+                        ☀ LIGHT
+                    </button>
+                    <div class="flex items-center gap-6 text-xs mono">
+                    <div class="flex items-center gap-2">
+                        <span
+                            class="pulse-dot"
+                            style="background: var(--green); box-shadow: 0 0 8px var(--green)"
+                        ></span>
+                        <span class="text-[var(--muted)]">SYSTEM</span>
+                        <span class="text-[var(--green)]">ONLINE</span>
+                    </div>
+                    <div class="text-[var(--muted)]">
+                        <span id="utcTime">--:--:--</span> <span class="text-[var(--accent)]">UTC</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <div class="grid grid-cols-12 gap-6">
+                <!-- Input Panel -->
+                <section class="col-span-12 lg:col-span-5">
+                    <div class="panel p-6">
+                        <span class="corner-tag">PANEL 01</span>
+                        <div class="mb-6">
+                            <h2 class="mono text-[var(--accent)] text-sm tracking-[0.2em]">[ 01 ] INPUT PARAMETERS</h2>
+                            <p class="text-xs text-[var(--muted)] mt-1">Geodetic coordinates // WGS-84 datum</p>
+                        </div>
+
+                        <!-- Reference -->
+                        <div class="mb-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-1 h-4 bg-[var(--accent)]"></span>
+                                <span class="label">Reference Object // Ground Truth</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="label block mb-1">Latitude</label>
+                                    <input
+                                        id="refLat"
+                                        type="number"
+                                        step="any"
+                                        class="input-field"
+                                        value="33.92935229"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="label block mb-1">Longitude</label>
+                                    <input
+                                        id="refLon"
+                                        type="number"
+                                        step="any"
+                                        class="input-field"
+                                        value="72.64099600"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EOIR -->
+                        <div class="mb-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-1 h-4 bg-[var(--cyan)]"></span>
+                                <span class="label">EO/IR Sensor (Laser Range Finder)</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="label block mb-1">Latitude</label>
+                                    <input id="eoirLat" type="number" step="any" class="input-field" value="33.8294" />
+                                </div>
+                                <div>
+                                    <label class="label block mb-1">Longitude</label>
+                                    <input id="eoirLon" type="number" step="any" class="input-field" value="72.44095" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vision -->
+                        <div class="mb-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-1 h-4 bg-[var(--green)]"></span>
+                                <span class="label">Vision Based Processor</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="label block mb-1">Latitude</label>
+                                    <input
+                                        id="visLat"
+                                        type="number"
+                                        step="any"
+                                        class="input-field"
+                                        value="33.82936974"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="label block mb-1">Longitude</label>
+                                    <input
+                                        id="visLon"
+                                        type="number"
+                                        step="any"
+                                        class="input-field"
+                                        value="72.44099769"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Target Size -->
+                        <div class="mb-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-1 h-4 bg-[var(--accent)]"></span>
+                                <span class="label">Target Parameters</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="label block mb-1">Target Size (m)</label>
+                                    <input
+                                        id="targetSize"
+                                        type="number"
+                                        step="any"
+                                        min="0.01"
+                                        class="input-field"
+                                        value="4"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="label block mb-1">Target Class</label>
+                                    <select id="targetType" class="input-field">
+                                        <option>Vehicle</option>
+                                        <option>Personnel</option>
+                                        <option>Structure</option>
+                                        <option>Static Asset</option>
+                                        <option>UAV / Drone</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="calcBtn" class="btn-primary w-full">▶ Compute Error</button>
+
+                        <p class="mono text-xs text-[var(--muted)] mt-3 text-center">
+                            // HAVERSINE GEODESIC // OUTPUT IN METERS
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Results Panel -->
+                <section class="col-span-12 lg:col-span-7 space-y-6">
+                    <!-- Summary Stats -->
+                    <div id="summarySection" class="hidden">
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="stat-card">
+                                <p class="label mb-2">EO/IR ERROR</p>
+                                <p class="mono text-3xl glow-cyan" style="color: var(--cyan)" id="eoirErrorStat">--</p>
+                                <p class="text-xs text-[var(--muted)] mt-1">meters radial</p>
+                            </div>
+                            <div class="stat-card">
+                                <p class="label mb-2">VISION ERROR</p>
+                                <p class="mono text-3xl glow-green" style="color: var(--green)" id="visErrorStat">--</p>
+                                <p class="text-xs text-[var(--muted)] mt-1">meters radial</p>
+                            </div>
+                            <div class="stat-card">
+                                <p class="label mb-2">DELTA</p>
+                                <p class="mono text-3xl glow-amber" style="color: var(--accent)" id="deltaStat">--</p>
+                                <p class="text-xs text-[var(--muted)] mt-1" id="deltaLabel">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Table -->
+                    <div class="panel p-6">
+                        <span class="corner-tag">PANEL 02</span>
+                        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                            <div>
+                                <h2 class="mono text-[var(--accent)] text-sm tracking-[0.2em]">
+                                    [ 02 ] ERROR ANALYSIS
+                                </h2>
+                                <p class="text-xs text-[var(--muted)] mt-1">Per-system breakdown</p>
+                            </div>
+                            <span
+                                id="statusBadge"
+                                class="mono text-xs px-3 py-1 border border-[var(--border)] text-[var(--muted)]"
+                                >AWAITING INPUT</span
+                            >
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table id="resultTable">
+                                <thead>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>EO/IR Sensor</th>
+                                        <th>Vision Proc.</th>
+                                        <th>Unit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Reported Latitude</td>
+                                        <td id="eoirLatOut">—</td>
+                                        <td id="visLatOut">—</td>
+                                        <td>°</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Reported Longitude</td>
+                                        <td id="eoirLonOut">—</td>
+                                        <td id="visLonOut">—</td>
+                                        <td>°</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Radial Error Distance</td>
+                                        <td id="eoirDist">—</td>
+                                        <td id="visDist">—</td>
+                                        <td>m</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bearing from Reference</td>
+                                        <td id="eoirBrg">—</td>
+                                        <td id="visBrg">—</td>
+                                        <td>°</td>
+                                    </tr>
+                                    <tr>
+                                        <td>North-South Offset</td>
+                                        <td id="eoirNorth">—</td>
+                                        <td id="visNorth">—</td>
+                                        <td>m</td>
+                                    </tr>
+                                    <tr>
+                                        <td>East-West Offset</td>
+                                        <td id="eoirEast">—</td>
+                                        <td id="visEast">—</td>
+                                        <td>m</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Error / Target Size Ratio</td>
+                                        <td id="eoirRatio">—</td>
+                                        <td id="visRatio">—</td>
+                                        <td>×</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Hit Assessment</td>
+                                        <td id="eoirHit">—</td>
+                                        <td id="visHit">—</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Accuracy Rating</td>
+                                        <td id="eoirRating">—</td>
+                                        <td id="visRating">—</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Visualization -->
+                    <div class="panel p-6">
+                        <span class="corner-tag">PANEL 03</span>
+                        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                            <div>
+                                <h2 class="mono text-[var(--accent)] text-sm tracking-[0.2em]">[ 03 ] SPATIAL VIEW</h2>
+                                <p class="text-xs text-[var(--muted)] mt-1">
+                                    Relative position plot — reference at origin
+                                </p>
+                            </div>
+                            <div class="flex gap-4 text-xs mono">
+                                <span class="flex items-center gap-1.5"
+                                    ><span
+                                        class="w-2.5 h-2.5 rounded-full"
+                                        style="background: var(--accent); box-shadow: 0 0 6px var(--accent)"
+                                    ></span
+                                    >REF</span
+                                >
+                                <span class="flex items-center gap-1.5"
+                                    ><span
+                                        class="w-2.5 h-2.5 rounded-full"
+                                        style="background: var(--cyan); box-shadow: 0 0 6px var(--cyan)"
+                                    ></span
+                                    >EO/IR</span
+                                >
+                                <span class="flex items-center gap-1.5"
+                                    ><span
+                                        class="w-2.5 h-2.5 rounded-full"
+                                        style="background: var(--green); box-shadow: 0 0 6px var(--green)"
+                                    ></span
+                                    >VISION</span
+                                >
+                            </div>
+                        </div>
+                        <canvas
+                            id="plot"
+                            width="1200"
+                            height="500"
+                            class="w-full border border-[var(--border)] bg-[var(--bg2)]"
+                            style="image-rendering: crisp-edges"
+                        ></canvas>
+                        <p class="mono text-xs text-[var(--muted)] mt-2 text-center">
+                            // Concentric rings = distance from reference (meters) // Dashed circle = target zone
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <footer
+                class="mt-10 pt-6 border-t border-[var(--border)] flex items-center justify-between text-xs mono text-[var(--muted)] flex-wrap gap-2"
+            >
+                <span>HAVERSINE GEODESIC • R = 6,371,000 m • WGS-84</span>
+                <span>ERROR &lt; 0.5% AT TACTICAL RANGES</span>
+            </footer>
+        </main>
+
+        <div id="toast" class="toast"></div>
+
+        <script src="script.js"></script>
+    </body>
+</html>
