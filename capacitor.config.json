@@ -1,6 +1,6 @@
 {
-  "appId": "com.example.electrondemo",
-  "appName": "Electron Capacitor App",
+  "appId": "com.amijee.medicinetracker",
+  "appName": "Medicine Tracker",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
